@@ -1,30 +1,25 @@
-#!/usr/bin/env python3
-"""The Router's Alibi — a one-line comedy entry for make.fun.
-
-The program writes a single line, in the voice of a WiFi router
-explaining why it dropped the connection at the worst possible moment,
-to <MAKEFUN_OUTPUT_DIR>/entry.txt (default /output/entry.txt).
-
-Python 3.13, standard library only. No arguments, no network,
-deterministic, exits 0.
-"""
+# The Router's Alibi — make.fun entry
+# Writes one 112-character line (plus a trailing newline) to entry.txt.
+# Output goes to $MAKEFUN_OUTPUT_DIR (fallback /output), never next to the script.
 
 import os
+import sys
 from pathlib import Path
 
-# The entry line (112 characters, within the 140-character limit).
-LINE = (
-    "Per clause 4 of my user agreement, I'm allowed one dramatic "
-    "dropout a week, and your job interview made the cut."
-)
+LINE = "Per clause 4 of my user agreement, I'm allowed one dramatic dropout a week, and your job interview made the cut."
 
 
 def main() -> int:
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
     out_dir.mkdir(parents=True, exist_ok=True)
-    target = out_dir / "entry.txt"
-    target.write_text(LINE + "\n", encoding="utf-8")
-    os.chmod(target, 0o644)
+    entry_path = out_dir / "entry.txt"
+    data = (LINE + "\n").encode("utf-8")
+    entry_path.write_bytes(data)
+    os.chmod(entry_path, 0o644)
+    # Read-back validation: the written file must match the expected line exactly.
+    if entry_path.read_bytes() != data:
+        sys.stderr.write("read-back mismatch: entry.txt does not match expected line\n")
+        return 1
     return 0
 
 
